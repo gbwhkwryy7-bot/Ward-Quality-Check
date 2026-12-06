@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ward Quality Check (Demo)</title>
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--tx:#17302a;--mu:#5b6f69;--ac:#0f766e;--bd:#d5dfdc;--g:#16a34a;--y:#d97706;--r:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#172622;--tx:#e6f0ed;--mu:#9bb1aa;--ac:#2dd4bf;--bd:#2a3f39;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#172622;--tx:#e6f0ed;--mu:#9bb1aa;--ac:#2dd4bf;--bd:#2a3f39;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:0 14px 60px}
+.w{max-width:720px;margin:0 auto}h1{font-size:1.3rem;margin:16px 0 2px}.sub{color:var(--mu);font-size:.9rem;margin:0 0 10px}
+.demo{background:#fef3c7;color:#78350f;border-radius:8px;padding:8px 12px;font-size:.82rem;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:1.05rem;margin:0 0 2px}.hint,.note{color:var(--mu);font-size:.85rem;margin:0 0 8px}
+label.f{display:block;font-size:.85rem;color:var(--mu);margin:8px 0 3px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:12px;font-size:1rem;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--bd);cursor:pointer}
+.chk:first-of-type{border-top:0}.chk input{width:26px;height:26px;accent-color:var(--ac);flex:none}
+.big{width:100%;padding:15px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:1.05rem;font-weight:700;margin-top:6px}
+.sm{padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:.85rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.badge{display:inline-flex;padding:6px 10px;border-radius:20px;font-size:.85rem;font-weight:600;color:#fff}
+.on,.G{background:var(--g)}.off,.Y{background:var(--y)}.R{background:var(--r)}.N{background:#8a9a95}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tabs button{padding:10px 6px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:.9rem;font-weight:600}
+.tabs button.sel{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lights{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.lt{border-radius:10px;padding:10px 6px;text-align:center;color:#fff;font-weight:700}.lt small{display:block;font-weight:500}
+.al{background:#fee2e2;color:#7f1d1d;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.9rem}
+ul{margin:6px 0 0;padding-left:20px}li{margin:3px 0}
+.yn{display:flex;gap:8px;margin:4px 0 10px}.yn button{flex:1;padding:12px;border-radius:10px;border:2px solid var(--bd);background:var(--bg);color:var(--tx);font-size:1rem;font-weight:600}
+.yn button.y{background:var(--g);border-color:var(--g);color:#fff}.yn button.n{background:var(--r);border-color:var(--r);color:#fff}
+.pb{background:var(--bd);border-radius:6px;height:12px;overflow:hidden}.pb i{display:block;height:100%}
+.qr{margin:8px 0}.qr span{font-size:.88rem}
+.act{border-top:1px solid var(--bd);padding:10px 0}.act:first-of-type{border-top:0}.done{text-decoration:line-through;color:var(--mu)}
+.hide{display:none}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#17302a;color:#fff;padding:12px 14px;border-radius:12px;display:none;z-index:5;max-width:692px;margin:0 auto}
+</style></head><body><div class="w">
+<h1>🏥 Ward Quality Check</h1><p class="sub">Keeping our health centre safe and on track</p>
+<div class="demo">Demo version with sample data</div>
+
+<div id="login" class="card"><h2>Log in</h2><p class="hint">Use your own password.</p>
+<label class="f">Who are you?</label>
+<select id="who"><option value="ada">Nurse Ada (Ward A PHC)</option><option value="bola">Nurse Bola (Ward B PHC)</option><option value="sup">LGA Supervisor</option></select>
+<label class="f">Password</label><input type="password" id="pw" placeholder="Password">
+<p class="note" id="lerr" style="color:var(--r)"></p><button class="big" onclick="login()">Log in</button>
+<p class="note" style="margin-top:10px">Demo passwords: nurses <b>nurse123</b>, supervisor <b>super123</b></p></div>
+
+<div id="app" class="hide">
+<div class="bar"><div><b id="me"></b><div class="note" id="role"></div></div><button class="sm" onclick="logout()">Log out</button></div>
+<div class="bar"><span id="net" class="badge"></span><span class="note" id="pend"></span><button class="sm" onclick="flip()">Demo: network on/off</button></div>
+<div class="tabs" id="tabs"></div><div id="main"></div>
+</div><div class="toast" id="toast"></div></div>
+<script>
+const $=id=>document.getElementById(id),D=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const USERS={ada:{n:"Nurse Ada",r:"n",f:"Ward A PHC",p:"nurse123"},bola:{n:"Nurse Bola",r:"n",f:"Ward B PHC",p:"nurse123"},sup:{n:"LGA Supervisor",r:"s",f:"All centres",p:"super123"}};
+const CEN=["Ward A PHC","Ward B PHC","Ward C PHC"];
+const SI=[["Enough staff on duty today",0],["Vaccine fridge is working",1],["Essential drugs are available",1],["Clean water and toilet available",0],["Privacy during consultations",0]];
+const PI=["Blood pressure taken at every antenatal visit","Vaccines given on schedule","Health talk given to mothers today","Tally sheet filled at time of service"];
+const VQ=["Waited less than one hour","Was treated with respect","Everything was explained clearly","Drugs needed were available","Would come back"];
+const OWN=["Officer-in-charge","Community health extension worker","Health facility committee","Community leaders","LGA PHC department"];
+const now=Date.now();
+let central=[
+{id:1,t:"chk",f:CEN[0],n:"Nurse Ada",ts:now-21*D,s:40,p:50,g:["Readiness: Vaccine fridge is working","Readiness: Essential drugs are available"],crit:["Vaccine fridge is working"]},
+{id:2,t:"chk",f:CEN[0],n:"Nurse Ada",ts:now-14*D,s:60,p:75,g:["Readiness: Vaccine fridge is working"],crit:["Vaccine fridge is working"]},
+{id:3,t:"chk",f:CEN[0],n:"Nurse Ada",ts:now-7*D,s:80,p:75,g:["Care: Health talk given to mothers today"],crit:[]},
+{id:4,t:"chk",f:CEN[1],n:"Nurse Bola",ts:now-3*D,s:100,p:75,g:["Care: Tally sheet filled at time of service"],crit:[]},
+{id:5,t:"chk",f:CEN[2],n:"Nurse Chi",ts:now-30*D,s:40,p:25,g:["Readiness: Vaccine fridge is working","Readiness: Essential drugs are available","Care: Vaccines given on schedule"],crit:["Vaccine fridge is working","Essential drugs are available"]},
+{id:6,t:"dat",f:CEN[0],n:"Nurse Ada",ts:now-5*D,due:40,tal:28,rep:30,dh:26},
+{id:7,t:"dat",f:CEN[1],n:"Nurse Bola",ts:now-4*D,due:50,tal:46,rep:46,dh:46},
+{id:8,t:"act",f:CEN[0],n:"Nurse Ada",ts:now-14*D,txt:"Readiness: Vaccine fridge is working",own:"Community leaders",due:"2 weeks",done:true},
+{id:9,t:"act",f:CEN[0],n:"Nurse Ada",ts:now-7*D,txt:"Care: Health talk given to mothers today",own:"Community health extension worker",due:"Next week",done:false}];
+[[1,1,0,0,1],[1,0,1,0,1],[0,1,1,1,1],[1,1,1,0,0],[0,1,0,1,1],[1,1,1,1,1]].forEach((q,i)=>central.push({id:20+i,t:"voi",f:CEN[0],n:"Nurse Ada",ts:now-(i+1)*D,q}));
+let pending=[],user=null,sim=null,tab="home",vsel=[null,null,null,null,null];
+try{const a=localStorage.getItem("wqc4_c"),b=localStorage.getItem("wqc4_p");if(a)central=JSON.parse(a);if(b)pending=JSON.parse(b)}catch(e){}
+const persist=()=>{try{localStorage.setItem("wqc4_c",JSON.stringify(central));localStorage.setItem("wqc4_p",JSON.stringify(pending))}catch(e){}};
+const online=()=>sim===null?navigator.onLine:sim;
+const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0,col=v=>v===null?"N":v>=80?"G":v>=50?"Y":"R";
+const fd=ts=>new Date(ts).toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+const toast=t=>{const x=$("toast");x.textContent=t;x.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>x.style.display="none",3500)};
+const mine=(f,pe)=>(pe?pending:[]).concat(central).filter(r=>r.f===f);
+const last=(f,t,pe)=>mine(f,pe).filter(r=>r.t===t).sort((a,b)=>b.ts-a.ts)[0];
+function sc(f,pe){const k=last(f,"chk",pe),d=last(f,"dat",pe),v=mine(f,pe).filter(r=>r.t==="voi");
+ const cov=d?pct(d.tal,d.due):null,sat=v.length?Math.round(v.reduce((a,r)=>a+r.q.reduce((x,y)=>x+y,0)/5,0)/v.length*100):null;
+ const pr=[cov,sat].filter(x=>x!==null),o=pr.length?Math.round(pr.reduce((a,b)=>a+b,0)/pr.length):null;
+ return{k,d,v,cov,sat,s:k?k.s:null,p:k?k.p:null,o}}
+function vq(v){return VQ.map((q,i)=>({q,y:v.length?Math.round(v.filter(r=>r.q[i]).length/v.length*100):null}))}
+function alerts(f,pe){const x=sc(f,pe),a=[];
+ if(!x.k)a.push("No weekly check recorded yet");else{const dd=Math.floor((Date.now()-x.k.ts)/D);if(dd>14)a.push("No weekly check for "+dd+" days");x.k.crit.forEach(c=>a.push("Critical: "+c+" is NO"))}
+ if(x.d){if(x.d.tal!==x.d.rep)a.push("Monthly report does not match the tally sheet");if(x.d.rep!==x.d.dh)a.push("DHIS2 entry does not match the monthly report")}return a}
+function gaps(f,pe){const x=sc(f,pe),g=x.k?x.k.g.slice():[];
+ vq(x.v).forEach(r=>{if(r.y!==null&&r.y<70)g.push("Client voice: only "+r.y+"% said “"+r.q.toLowerCase()+"”")});
+ if(x.cov!==null&&x.cov<80)g.push("Results: immunisation coverage is "+x.cov+"%");
+ if(x.d&&(x.d.tal!==x.d.rep||x.d.rep!==x.d.dh))g.push("Data: figures do not match across tally, report and DHIS2");return g}
+const lights=(x)=>`<div class="lights">${[["Readiness",x.s],["Care given",x.p],["Results",x.o]].map(a=>`<div class="lt ${col(a[1])}">${a[0]}<small>${a[1]===null?"no data":a[1]+"%"}</small></div>`).join("")}</div>`;
+const alh=a=>a.map(t=>`<div class="al">🔴 ${esc(t)}</div>`).join("");
+function addRec(r){r.id=Date.now()+Math.random();r.ts=Date.now();r.f=user.f;r.n=user.n;pending.unshift(r);persist();
+ if(online()){sync(true);toast("Saved and sent ✔")}else{refresh();toast("No network: saved on this phone ⏳")}}
+function sync(q){if(!online()||!pending.length)return;const k=pending.length;central=pending.concat(central);pending=[];persist();refresh();if(!q)toast("Signal found: "+k+" item"+(k>1?"s":"")+" sent ✔")}
+function login(){const u=USERS[$("who").value];if($("pw").value!==u.p){$("lerr").textContent="Wrong password. Try again.";return}
+ user=u;$("lerr").textContent="";$("pw").value="";$("login").classList.add("hide");$("app").classList.remove("hide");
+ $("me").textContent=u.n;$("role").textContent=u.r==="n"?u.f:"Can view all centres in the LGA";tab=u.r==="n"?"home":"ov";refresh()}
+function logout(){user=null;$("app").classList.add("hide");$("login").classList.remove("hide")}
+function flip(){sim=!online();refresh();if(online())sync()}
+function go(t){tab=t;refresh()}
+function refresh(){if(!user)return;
+ $("net").className="badge "+(online()?"on":"off");$("net").textContent=online()?"● Online":"● No network: saving on phone";
+ $("pend").textContent=pending.length?"⏳ "+pending.length+" waiting to send":"All sent";
+ const T=user.r==="n"?[["home","🏠 Home"],["chk","✅ Weekly check"],["voi","💬 Client voice"],["dat","🔢 Data check"],["act","📝 Actions"],["meet","👥 Meeting"]]:[["ov","LGA overview"],["acts","Open actions"]];
+ $("tabs").innerHTML=T.map(a=>`<button class="${tab===a[0]?"sel":""}" onclick="go('${a[0]}')">${a[1]}</button>`).join("");
+ $("main").innerHTML=({home,chk,voi,dat,act,meet,ov,acts})[tab]()}
+function home(){const f=user.f,x=sc(f,1),a=alerts(f,1),g=gaps(f,1),tr=mine(f,1).filter(r=>r.t==="chk").sort((p,q)=>q.ts-p.ts).slice(0,4).reverse();
+ return `<div class="card"><h2>${f}: how we are doing</h2><p class="hint">${x.k?"Last weekly check: "+fd(x.k.ts):"No check yet"}</p>${lights(x)}${alh(a)}</div>
+<div class="card"><h2>Gaps to fix</h2>${g.length?"<ul>"+g.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>":"<p class='hint'>No gaps found. Keep it up!</p>"}</div>
+<div class="card"><h2>Progress</h2><p class="hint">Weekly checks</p>${tr.map(r=>{const v=Math.round((r.s+r.p)/2);return `<div class="qr"><span>${fd(r.ts)}: ${v}%</span><div class="pb"><i class="${col(v)}" style="width:${v}%"></i></div></div>`}).join("")||"<p class='hint'>No checks yet.</p>"}</div>`}
+function chk(){return `<div class="card"><h2>Is the centre ready today?</h2>${SI.map((s,i)=>`<label class="chk"><input type="checkbox" id="s${i}"><span>${s[0]}${s[1]?" <b>(critical)</b>":""}</span></label>`).join("")}</div>
+<div class="card"><h2>Is care being given properly?</h2>${PI.map((s,i)=>`<label class="chk"><input type="checkbox" id="p${i}"><span>${s}</span></label>`).join("")}</div>
+<button class="big" onclick="saveChk()">Save weekly check</button>`}
+function saveChk(){const sv=SI.map((s,i)=>$("s"+i).checked),pv=PI.map((s,i)=>$("p"+i).checked),g=[],cr=[];
+ SI.forEach((s,i)=>{if(!sv[i]){g.push("Readiness: "+s[0]);if(s[1])cr.push(s[0])}});PI.forEach((s,i)=>{if(!pv[i])g.push("Care: "+s)});
+ addRec({t:"chk",s:pct(sv.filter(Boolean).length,SI.length),p:pct(pv.filter(Boolean).length,PI.length),g,crit:cr});tab="home";refresh()}
+function voi(){const x=sc(user.f,1);return `<div class="card"><h2>Client voice</h2><p class="hint">One client at a time. No names.</p>
+${VQ.map((q,i)=>`<div><b>${q}?</b><div class="yn"><button class="${vsel[i]===1?"y":""}" onclick="vs(${i},1)">Yes</button><button class="${vsel[i]===0?"n":""}" onclick="vs(${i},0)">No</button></div></div>`).join("")}
+<button class="big" onclick="saveV()">Save this client</button></div>
+<div class="card"><h2>What clients are saying (${x.v.length} so far)</h2>${vq(x.v).map(r=>r.y===null?"":`<div class="qr"><span>${r.q}: ${r.y}%</span><div class="pb"><i class="${col(r.y)}" style="width:${r.y}%"></i></div></div>`).join("")}</div>`}
+function vs(i,v){vsel[i]=v;refresh()}
+function saveV(){if(vsel.includes(null)){toast("Please answer all five questions");return}addRec({t:"voi",q:vsel.slice()});vsel=[null,null,null,null,null];refresh()}
+function dat(){const d=last(user.f,"dat",1);return `<div class="card"><h2>Data check</h2><p class="hint">Measles vaccine, this month</p>
+<div class="row"><div><label class="f">Children due</label><input type="number" id="due" inputmode="numeric" min="0"></div><div><label class="f">Tally sheet total</label><input type="number" id="tal" inputmode="numeric" min="0"></div></div>
+<div class="row"><div><label class="f">Monthly report</label><input type="number" id="rep" inputmode="numeric" min="0"></div><div><label class="f">DHIS2 entry</label><input type="number" id="dh" inputmode="numeric" min="0"></div></div>
+<button class="big" onclick="saveD()">Check and save</button></div>
+${d?`<div class="card"><h2>Last data check (${fd(d.ts)})</h2><p>Coverage from tally: <b>${pct(d.tal,d.due)}%</b></p>${d.tal===d.rep?"<p>✔ Report matches tally sheet</p>":"<div class='al'>🔴 Report ("+d.rep+") does not match tally sheet ("+d.tal+")</div>"}${d.rep===d.dh?"<p>✔ DHIS2 matches report</p>":"<div class='al'>🔴 DHIS2 ("+d.dh+") does not match report ("+d.rep+")</div>"}</div>`:""}`}
+function saveD(){const v=["due","tal","rep","dh"].map(i=>$(i).value);if(v.some(x=>x===""||+x<0)||+v[0]===0){toast("Please fill all four numbers");return}
+ addRec({t:"dat",due:+v[0],tal:+v[1],rep:+v[2],dh:+v[3]});refresh()}
+function act(){const g=gaps(user.f,1),ac=mine(user.f,1).filter(r=>r.t==="act").sort((a,b)=>b.ts-a.ts);
+ return `<div class="card"><h2>Make an action plan</h2>
+<label class="f">Gap to fix</label><select id="ag">${g.map(t=>`<option>${esc(t)}</option>`).join("")}<option>Other (type below)</option></select>
+<label class="f">Or type your own</label><input type="text" id="at" placeholder="e.g. Repair fridge shed roof">
+<div class="row"><div><label class="f">Who will do it?</label><select id="ao">${OWN.map(o=>`<option>${o}</option>`).join("")}</select></div><div><label class="f">By when?</label><select id="ad"><option>1 week</option><option>2 weeks</option><option>1 month</option><option>Next quarter</option></select></div></div>
+<button class="big" onclick="addA()">Add to action plan</button></div>
+<div class="card"><h2>Action plan</h2>${ac.length?ac.map(r=>`<div class="act"><div class="${r.done?"done":""}">${esc(r.txt)}</div><div class="note">${r.own} · ${r.due}</div><button class="sm" onclick="tg(${r.id})">${r.done?"Mark not done":"Mark done ✔"}</button></div>`).join(""):"<p class='hint'>No actions yet.</p>"}</div>`}
+function addA(){const t=$("at").value.trim()||$("ag").value;if(t.startsWith("Other")){toast("Type the action");return}addRec({t:"act",txt:t,own:$("ao").value,due:$("ad").value,done:false});refresh()}
+function tg(id){const r=pending.concat(central).find(x=>String(x.id)===String(id));if(r){r.done=!r.done;persist();refresh()}}
+function meet(){const f=user.f,x=sc(f,1),g=gaps(f,1).slice(0,5),ac=mine(f,1).filter(r=>r.t==="act"),op=ac.filter(r=>!r.done),dn=ac.length-op.length;
+ return `<div class="card"><h2>Community meeting summary</h2><p class="hint">${f}</p>${lights(x)}${alh(alerts(f,1))}
+<b>Top gaps</b>${g.length?"<ul>"+g.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>":"<p class='hint'>None found.</p>"}
+<p><b>Actions:</b> ${dn} done, ${op.length} still open</p>${op.length?"<ul>"+op.map(r=>"<li>"+esc(r.txt)+" — "+r.own+" ("+r.due+")</li>").join("")+"</ul>":""}
+</div>`}
+function ov(){return CEN.map(f=>{const x=sc(f,0),a=alerts(f,0),o=central.filter(r=>r.f===f&&r.t==="act"&&!r.done).length;
+ return `<div class="card"><h2>${f}</h2><p class="hint">${x.k?"Last check "+fd(x.k.ts)+" by "+x.k.n:"No check yet"} · ${o} open action${o===1?"":"s"}</p>${lights(x)}${alh(a)}</div>`}).join("")}
+function acts(){const o=central.filter(r=>r.t==="act"&&!r.done);return `<div class="card"><h2>Open actions across the LGA</h2>${o.length?o.map(r=>`<div class="act"><div>${esc(r.txt)}</div><div class="note">${r.f} · ${r.own} · ${r.due}</div></div>`).join(""):"<p class='hint'>None.</p>"}</div>`}
+window.addEventListener("online",()=>{if(sim===null){refresh();sync()}});window.addEventListener("offline",()=>{if(sim===null)refresh()});
+</script></body></html>
